@@ -1,0 +1,47 @@
+[gd_scene format=3 uid="uid://lmcsnvubkced"]
+
+[ext_resource type="Script" uid="uid://mwec6dtanwf3" path="res://Main.cs" id="1_0xm2m"]
+[ext_resource type="Texture2D" uid="uid://caljd5q4de0ka" path="res://Assets/terrain.png" id="2_h2yge"]
+[ext_resource type="Script" uid="uid://ddqno77tshl51" path="res://Presentation/CameraController.cs" id="3_1bvp3"]
+[ext_resource type="Script" uid="uid://bim0m3gq24mca" path="res://Presentation/TileSelection.cs" id="4_lquwl"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_lquwl"]
+texture = ExtResource("2_h2yge")
+texture_region_size = Vector2i(64, 32)
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_ig7tw"]
+tile_shape = 1
+tile_layout = 5
+tile_size = Vector2i(64, 32)
+sources/0 = SubResource("TileSetAtlasSource_lquwl")
+
+[sub_resource type="LabelSettings" id="LabelSettings_h2yge"]
+font_size = 18
+
+[node name="Main" type="Node2D" unique_id=97901604]
+script = ExtResource("1_0xm2m")
+
+[node name="Terrain" type="TileMapLayer" parent="." unique_id=647038958]
+tile_set = SubResource("TileSet_ig7tw")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1712215532]
+zoom = Vector2(0.5, 0.5)
+script = ExtResource("3_1bvp3")
+
+[node name="TileSelection" type="Node2D" parent="." unique_id=935062934]
+script = ExtResource("4_lquwl")
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=328333629]
+
+[node name="TileInfo" type="Label" parent="HUD" unique_id=534970934]
+offset_left = 15.0
+offset_top = 15.0
+offset_right = 198.0
+offset_bottom = 41.0
+text = "Click a tile to select it"
+label_settings = SubResource("LabelSettings_h2yge")
