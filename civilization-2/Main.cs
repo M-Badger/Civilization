@@ -21,6 +21,8 @@ public partial class Main : Node2D
 
 	private UnitRenderer _unitRenderer = null!;
 
+	private CityRenderer _cityRenderer = null!;
+
 	private Unit? _selectedUnit;
 
 	private Button _endTurnButton = null!;
@@ -54,11 +56,17 @@ public partial class Main : Node2D
 		
 		TileMapLayer terrain = GetNode<TileMapLayer>("Terrain");
 		
+		// Render terrain.
 		TerrainRenderer renderer = new(terrain);
 		renderer.Render(_world);
-		
+
+		// Render units.
 		_unitRenderer = GetNode<UnitRenderer>("Units");
 		_unitRenderer.Render(_game);
+
+		// Render cities.
+		_cityRenderer = GetNode<CityRenderer>("Cities");
+		_cityRenderer.Render(_game);
 
 		// Give the selection system access to the world.
 		GetNode<TileSelection>("TileSelection").SetWorld(_world);
@@ -309,18 +317,9 @@ public partial class Main : Node2D
 
 	private void UpdateFoundCityButton()
 	{
-		bool canFound =
-			_selectedUnit is not null &&
-			_selectedUnit.Type == UnitType.Settler;
-
-		_foundCityButton.Disabled = !canFound;
-
-		GD.Print(
-			$"UpdateFoundCityButton: " +
-			$"Selected={_selectedUnit?.Type.ToString() ?? "None"}, " +
-			$"CanFound={canFound}, " +
-			$"Disabled={_foundCityButton.Disabled}"
-		);
+		_foundCityButton.Disabled =
+			_selectedUnit is null ||
+			_selectedUnit.Type != UnitType.Settler;
 	}
 
 	private void OnFoundCityPressed()
@@ -384,6 +383,9 @@ public partial class Main : Node2D
 
 		// Remove its visual representation.
 		_unitRenderer.Render(_game);
+
+		// Display the newly founded city.
+		_cityRenderer.Render(_game);
 
 		// Clear the unit-information panel.
 		UpdateUnitInfo();

@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://ddqno77tshl51" path="res://Presentation/CameraController.cs" id="3_1bvp3"]
 [ext_resource type="Script" uid="uid://bim0m3gq24mca" path="res://Presentation/TileSelection.cs" id="4_lquwl"]
 [ext_resource type="Script" uid="uid://puxo2fsy8wio" path="res://Presentation/UnitRenderer.cs" id="5_lquwl"]
+[ext_resource type="Script" uid="uid://d0dudra8aolda" path="res://Presentation/CityRenderer.cs" id="6_7mycd"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_lquwl"]
 texture = ExtResource("2_h2yge")
@@ -126,3 +127,7 @@ dialog_text = "Enter a name for your new city :"
 offset_right = 68.5
 offset_bottom = 31.0
 placeholder_text = "City Name"
+
+[node name="Cities" type="Node2D" parent="." unique_id=350931100]
+z_index = 10
+script = ExtResource("6_7mycd")
