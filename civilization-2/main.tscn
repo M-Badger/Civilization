@@ -41,12 +41,32 @@ script = ExtResource("4_lquwl")
 z_index = 10
 script = ExtResource("5_lquwl")
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=328333629]
+[node name="GameUI" type="CanvasLayer" parent="." unique_id=328333629]
 
-[node name="TileInfo" type="Label" parent="HUD" unique_id=534970934]
+[node name="TileInfo" type="Label" parent="GameUI" unique_id=534970934]
 offset_left = 15.0
 offset_top = 15.0
 offset_right = 198.0
 offset_bottom = 41.0
 text = "Click a tile to select it"
 label_settings = SubResource("LabelSettings_h2yge")
+
+[node name="TurnPanel" type="PanelContainer" parent="GameUI" unique_id=971831327]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -150.0
+offset_bottom = 40.0
+grow_horizontal = 0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="GameUI/TurnPanel" unique_id=828796884]
+layout_mode = 2
+
+[node name="TurnLabel" type="Label" parent="GameUI/TurnPanel/VBoxContainer" unique_id=781502546]
+layout_mode = 2
+text = "Turn 1"
+
+[node name="EndTurnButton" type="Button" parent="GameUI/TurnPanel/VBoxContainer" unique_id=1762780197]
+custom_minimum_size = Vector2(120, 36)
+layout_mode = 2
+text = "End Turn"

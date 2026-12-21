@@ -23,6 +23,9 @@ public partial class Main : Node2D
 
 	private Unit? _selectedUnit;
 
+	private Button _endTurnButton = null!;
+	private Label _turnLabel = null!;
+
 	public override void _Ready()
 	{
 		// Create the world.
@@ -57,6 +60,29 @@ public partial class Main : Node2D
 		// Update the camera after terrain generation.
 		GetNode<CameraController>("Camera2D")
 			.CallDeferred("RefreshMapBounds");
+
+		_endTurnButton = GetNode<Button>(
+    		"GameUI/TurnPanel/VBoxContainer/EndTurnButton"
+		);
+
+		_turnLabel = GetNode<Label>(
+    		"GameUI/TurnPanel/VBoxContainer/TurnLabel"
+		);
+		_endTurnButton.Pressed += OnEndTurnPressed;
+
+		// TEMP
+		GD.Print(
+			$"End Turn button connected. " +
+			$"Visible: {_endTurnButton.IsVisibleInTree()}, " +
+			$"Disabled: {_endTurnButton.Disabled}, " +
+			$"Size: {_endTurnButton.Size}"
+		);
+
+		_endTurnButton.ButtonDown += () =>
+			GD.Print("End Turn: mouse button down");
+		// END TEMP
+
+		UpdateTurnDisplay();
 
 		GD.Print($"Generated world with seed: {seed}");
 	}
@@ -180,5 +206,35 @@ public partial class Main : Node2D
 			$"at ({unit.X}, {unit.Y}). " +
 			$"Movement: {unit.MovementPointsRemaining}"
 		);
+	}
+
+	private void OnEndTurnPressed()
+	{
+		// TEMP
+		GD.Print("End Turn handler called!");
+		// END TEMP
+		
+		_game.EndTurn();
+
+		UpdateTurnDisplay();
+
+		GD.Print(
+			$"Turn {_game.TurnNumber} started."
+		);
+
+		if (_selectedUnit is not null)
+		{
+			GD.Print(
+				$"{_selectedUnit.Type} " +
+				$"#{_selectedUnit.Id}: " +
+				$"{_selectedUnit.MovementPointsRemaining} " +
+				"movement points remaining."
+			);
+		}
+	}
+
+	private void UpdateTurnDisplay()
+	{
+		_turnLabel.Text = $"Turn {_game.TurnNumber}";
 	}
 }
