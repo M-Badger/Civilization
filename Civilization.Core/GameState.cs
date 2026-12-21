@@ -1,5 +1,6 @@
 using Civilization.Core.Units;
 using Civilization.Core.World;
+using Civilization.Core.Cities;
 
 namespace Civilization.Core;
 
@@ -10,6 +11,14 @@ public sealed class GameState
     private readonly IReadOnlyList<Unit> _readOnlyUnits;
 
     private int _nextUnitId = 1;
+
+    private readonly List<City> _cities = new();
+
+    private readonly IReadOnlyList<City> _readOnlyCities;
+
+    private int _nextCityId = 1;
+
+    public IReadOnlyList<City> Cities => _readOnlyCities;
 
     public WorldMap World { get; }
 
@@ -23,6 +32,7 @@ public sealed class GameState
             throw new ArgumentNullException(nameof(world));
 
         _readOnlyUnits = _units.AsReadOnly();
+        _readOnlyCities = _cities.AsReadOnly();
     }
 
     public Unit PlaceUnit(
@@ -103,6 +113,66 @@ public sealed class GameState
             destinationY,
             movementCost
         );
+
+        return true;
+    }
+
+    public bool TryFoundCity(int settlerId, string cityName)
+    {
+        // Find the unit attempting to found the city.
+        Unit? settler = _units.Find(
+            unit => unit.Id == settlerId
+        );
+
+        if (settler is null)
+            return false;
+
+        // Only Settlers can found cities.
+        if (settler.Type != UnitType.Settler)
+            return false;
+
+        // Validate the city name.
+        if (string.IsNullOrWhiteSpace(cityName))
+            return false;
+
+        // Validate the Settler's location.
+        if (!World.IsValidCoordinate(settler.X, settler.Y))
+            return false;
+
+        MapTile tile = World.GetTile(
+            settler.X,
+            settler.Y
+        );
+
+        // Check whether the terrain permits founding.
+        if (!CityRules.CanFoundOn(tile.Terrain))
+            return false;
+
+        // Prevent two cities occupying the same tile.
+        if (_cities.Any(city =>
+            city.X == settler.X &&
+            city.Y == settler.Y))
+        {
+            return false;
+        }
+
+        // Avoid overflowing the city ID counter.
+        if (_nextCityId == int.MaxValue)
+            return false;
+
+        // All validation has succeeded.
+        City city = new(
+            id: _nextCityId,
+            name: cityName,
+            x: settler.X,
+            y: settler.Y
+        );
+
+        // Commit the founding operation.
+        _cities.Add(city);
+        _units.Remove(settler);
+
+        _nextCityId++;
 
         return true;
     }
