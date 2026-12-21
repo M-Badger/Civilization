@@ -25,6 +25,9 @@ public partial class Main : Node2D
 
 	private Button _endTurnButton = null!;
 	private Label _turnLabel = null!;
+	private Label _unitNameLabel = null!;
+	private Label _positionLabel = null!;
+	private Label _movementLabel = null!;
 
 	public override void _Ready()
 	{
@@ -43,8 +46,7 @@ public partial class Main : Node2D
 		
 		PlaceStartingSettler();
 		
-		TileMapLayer terrain =
-			GetNode<TileMapLayer>("Terrain");
+		TileMapLayer terrain = GetNode<TileMapLayer>("Terrain");
 		
 		TerrainRenderer renderer = new(terrain);
 		renderer.Render(_world);
@@ -53,36 +55,23 @@ public partial class Main : Node2D
 		_unitRenderer.Render(_game);
 
 		// Give the selection system access to the world.
-		GetNode<TileSelection>("TileSelection")
-			.SetWorld(_world);
+		GetNode<TileSelection>("TileSelection").SetWorld(_world);
 		GetNode<TileSelection>("TileSelection").TileClicked += OnTileClicked;
 
 		// Update the camera after terrain generation.
-		GetNode<CameraController>("Camera2D")
-			.CallDeferred("RefreshMapBounds");
+		GetNode<CameraController>("Camera2D").CallDeferred("RefreshMapBounds");
 
-		_endTurnButton = GetNode<Button>(
-    		"GameUI/TurnPanel/VBoxContainer/EndTurnButton"
-		);
+		_endTurnButton = GetNode<Button>("GameUI/TurnPanel/VBoxContainer/EndTurnButton");
 
-		_turnLabel = GetNode<Label>(
-    		"GameUI/TurnPanel/VBoxContainer/TurnLabel"
-		);
+		_turnLabel = GetNode<Label>("GameUI/TurnPanel/VBoxContainer/TurnLabel");
 		_endTurnButton.Pressed += OnEndTurnPressed;
-
-		// TEMP
-		GD.Print(
-			$"End Turn button connected. " +
-			$"Visible: {_endTurnButton.IsVisibleInTree()}, " +
-			$"Disabled: {_endTurnButton.Disabled}, " +
-			$"Size: {_endTurnButton.Size}"
-		);
-
-		_endTurnButton.ButtonDown += () =>
-			GD.Print("End Turn: mouse button down");
-		// END TEMP
-
 		UpdateTurnDisplay();
+
+		_unitNameLabel = GetNode<Label>("GameUI/UnitInfoPanel/VBoxContainer/UnitNameLabel");
+		_positionLabel = GetNode<Label>("GameUI/UnitInfoPanel/VBoxContainer/PositionLabel");
+		_movementLabel = GetNode<Label>("GameUI/UnitInfoPanel/VBoxContainer/MovementLabel");
+
+		UpdateUnitInfo();
 
 		GD.Print($"Generated world with seed: {seed}");
 	}
@@ -178,6 +167,7 @@ public partial class Main : Node2D
 		if (moved)
 		{
 			_unitRenderer.Render(_game);
+			UpdateUnitInfo();
 
 			GD.Print(
 				$"Moved {_selectedUnit.Type} " +
@@ -201,6 +191,8 @@ public partial class Main : Node2D
 	{
 		_selectedUnit = unit;
 
+		UpdateUnitInfo();
+
 		GD.Print(
 			$"Selected {unit.Type} #{unit.Id} " +
 			$"at ({unit.X}, {unit.Y}). " +
@@ -210,13 +202,10 @@ public partial class Main : Node2D
 
 	private void OnEndTurnPressed()
 	{
-		// TEMP
-		GD.Print("End Turn handler called!");
-		// END TEMP
-		
 		_game.EndTurn();
 
 		UpdateTurnDisplay();
+		UpdateUnitInfo();
 
 		GD.Print(
 			$"Turn {_game.TurnNumber} started."
@@ -236,5 +225,32 @@ public partial class Main : Node2D
 	private void UpdateTurnDisplay()
 	{
 		_turnLabel.Text = $"Turn {_game.TurnNumber}";
+	}
+
+	private void UpdateUnitInfo()
+	{
+		if (_selectedUnit is null)
+		{
+			_unitNameLabel.Text = "No unit selected";
+			_positionLabel.Text = "";
+			_movementLabel.Text = "";
+
+			return;
+		}
+
+		Unit unit = _selectedUnit;
+
+		UnitDefinition definition =
+			UnitDefinitions.Get(unit.Type);
+
+		_unitNameLabel.Text =
+			$"{unit.Type} #{unit.Id}";
+
+		_positionLabel.Text =
+			$"Position: ({unit.X}, {unit.Y})";
+
+		_movementLabel.Text =
+			$"Movement: {unit.MovementPointsRemaining} / " +
+			$"{definition.MovementPoints}";
 	}
 }

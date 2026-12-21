@@ -24,6 +24,11 @@ sources/0 = SubResource("TileSetAtlasSource_lquwl")
 [sub_resource type="LabelSettings" id="LabelSettings_h2yge"]
 font_size = 18
 
+[sub_resource type="Theme" id="Theme_lquwl"]
+
+[sub_resource type="SystemFont" id="SystemFont_272bh"]
+font_weight = 600
+
 [node name="Main" type="Node2D" unique_id=97901604]
 script = ExtResource("1_0xm2m")
 
@@ -55,8 +60,10 @@ label_settings = SubResource("LabelSettings_h2yge")
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -150.0
-offset_bottom = 40.0
+offset_left = -162.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = 75.0
 grow_horizontal = 0
 
 [node name="VBoxContainer" type="VBoxContainer" parent="GameUI/TurnPanel" unique_id=828796884]
@@ -70,3 +77,34 @@ text = "Turn 1"
 custom_minimum_size = Vector2(120, 36)
 layout_mode = 2
 text = "End Turn"
+
+[node name="UnitInfoPanel" type="PanelContainer" parent="GameUI" unique_id=1163543415]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -132.0
+offset_right = 232.0
+offset_bottom = -12.0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="GameUI/UnitInfoPanel" unique_id=714565787]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TitleLabel" type="Label" parent="GameUI/UnitInfoPanel/VBoxContainer" unique_id=2090168480]
+layout_mode = 2
+theme = SubResource("Theme_lquwl")
+theme_override_fonts/font = SubResource("SystemFont_272bh")
+text = "Unit Information"
+
+[node name="UnitNameLabel" type="Label" parent="GameUI/UnitInfoPanel/VBoxContainer" unique_id=307674490]
+layout_mode = 2
+text = "No unit selected"
+
+[node name="PositionLabel" type="Label" parent="GameUI/UnitInfoPanel/VBoxContainer" unique_id=430960040]
+layout_mode = 2
+
+[node name="MovementLabel" type="Label" parent="GameUI/UnitInfoPanel/VBoxContainer" unique_id=1539208692]
+layout_mode = 2
