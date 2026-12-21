@@ -1,7 +1,7 @@
 using Godot;
 
 using Civilization.Core.World;
-using Civilization.Generation;
+using Civilization.Core.Generation;
 using Civilization.Presentation;
 
 public partial class Main : Node2D
@@ -16,7 +16,7 @@ public partial class Main : Node2D
 	public override void _Ready()
 	{
 		// Create the world.
-		WorldGenerator generator = new();
+		IWorldGenerator generator = new NoiseWorldGenerator();
 
 		int seed = (int)GD.Randi();
 
