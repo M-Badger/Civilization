@@ -11,6 +11,11 @@ public partial class TileSelection : Node2D
 
 	private Vector2I? _selectedTile = null;
 
+	[Signal]
+	public delegate void TileClickedEventHandler(
+    	Vector2I coordinates
+	);
+
 	public override void _Ready()
 	{
 		_terrain = GetNode<TileMapLayer>("../Terrain");
@@ -47,6 +52,10 @@ public partial class TileSelection : Node2D
 		Vector2 mouseLocal = _terrain.ToLocal(mouseWorld);
 
 		Vector2I tileCoords = _terrain.LocalToMap(mouseLocal);
+		EmitSignal(
+			SignalName.TileClicked,
+			tileCoords
+		);
 
 		if (!_world.TryGetTile(
 			tileCoords.X,

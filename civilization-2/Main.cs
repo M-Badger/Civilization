@@ -1,6 +1,7 @@
 using Godot;
 
 using System;
+using System.Linq;
 
 using Civilization.Core;
 using Civilization.Core.World;
@@ -14,12 +15,13 @@ public partial class Main : Node2D
 	private const int MapHeight = 50;
 
 	private WorldMap _world = null!;
+	public WorldMap World => _world;
 
 	private GameState _game = null!;
 
 	private UnitRenderer _unitRenderer = null!;
 
-	public WorldMap World => _world;
+	private Unit? _selectedUnit;
 
 	public override void _Ready()
 	{
@@ -50,6 +52,7 @@ public partial class Main : Node2D
 		// Give the selection system access to the world.
 		GetNode<TileSelection>("TileSelection")
 			.SetWorld(_world);
+		GetNode<TileSelection>("TileSelection").TileClicked += OnTileClicked;
 
 		// Update the camera after terrain generation.
 		GetNode<CameraController>("Camera2D")
@@ -108,6 +111,74 @@ public partial class Main : Node2D
 		GD.Print(
 			$"Created Settler #{settler.Id} " +
 			$"at ({settler.X}, {settler.Y})"
+		);
+	}
+
+	private void OnTileClicked(Vector2I coordinates)
+	{
+		if (!_game.World.IsValidCoordinate(
+			coordinates.X,
+			coordinates.Y))
+		{
+			return;
+		}
+
+		// Check whether a unit occupies the clicked tile.
+		Unit? clickedUnit = _game.Units.FirstOrDefault(
+			unit =>
+				unit.X == coordinates.X &&
+				unit.Y == coordinates.Y
+		);
+
+		// Clicking a unit selects it.
+		if (clickedUnit is not null)
+		{
+			SelectUnit(clickedUnit);
+			return;
+		}
+
+		// Clicking an empty tile with no selected unit
+		// retains the existing terrain-selection behaviour.
+		if (_selectedUnit is null)
+			return;
+
+		// Otherwise, attempt to move the selected unit.
+		bool moved = _game.TryMoveUnit(
+			_selectedUnit.Id,
+			coordinates.X,
+			coordinates.Y
+		);
+
+		if (moved)
+		{
+			_unitRenderer.Render(_game);
+
+			GD.Print(
+				$"Moved {_selectedUnit.Type} " +
+				$"#{_selectedUnit.Id} to " +
+				$"({coordinates.X}, {coordinates.Y}). " +
+				$"Movement remaining: " +
+				$"{_selectedUnit.MovementPointsRemaining}"
+			);
+		}
+		else
+		{
+			GD.Print(
+				$"Cannot move {_selectedUnit.Type} " +
+				$"#{_selectedUnit.Id} to " +
+				$"({coordinates.X}, {coordinates.Y})"
+			);
+		}
+	}
+
+	private void SelectUnit(Unit unit)
+	{
+		_selectedUnit = unit;
+
+		GD.Print(
+			$"Selected {unit.Type} #{unit.Id} " +
+			$"at ({unit.X}, {unit.Y}). " +
+			$"Movement: {unit.MovementPointsRemaining}"
 		);
 	}
 }
