@@ -8,9 +8,12 @@ public partial class UnitRenderer : Node2D
 {
 	private TileMapLayer _terrain = null!;
 
+	private Texture2D _settlerTexture = null!;
+
 	public override void _Ready()
 	{
 		_terrain = GetNode<TileMapLayer>("../Terrain");
+		_settlerTexture = GD.Load<Texture2D>("res://Assets/Units/Settler.png");
 	}
 
 	public void Render(GameState game)
@@ -50,40 +53,20 @@ public partial class UnitRenderer : Node2D
 			Position = localPosition
 		};
 
-		AddChild(unitVisual);
-
-		Label label = new()
+		Sprite2D sprite = new()
 		{
-			Text = "S",
-			Position = new Vector2(-8, -24),
-			Size = new Vector2(16, 24),
-			HorizontalAlignment =
-				HorizontalAlignment.Center,
-			VerticalAlignment =
-				VerticalAlignment.Center,
-			MouseFilter = Control.MouseFilterEnum.Ignore
+			Texture = _settlerTexture,
+
+			Centered = true,
+
+			// Position the character's feet near the tile centre.
+			Position = new Vector2(0, -18),
+
+			TextureFilter =
+				CanvasItem.TextureFilterEnum.Nearest
 		};
 
-		label.AddThemeColorOverride(
-			"font_color",
-			Colors.White
-		);
-
-		label.AddThemeColorOverride(
-			"font_shadow_color",
-			Colors.Black
-		);
-
-		label.AddThemeConstantOverride(
-			"shadow_offset_x",
-			1
-		);
-
-		label.AddThemeConstantOverride(
-			"shadow_offset_y",
-			1
-		);
-
-		unitVisual.AddChild(label);
+		unitVisual.AddChild(sprite);
+		AddChild(unitVisual);
 	}
 }

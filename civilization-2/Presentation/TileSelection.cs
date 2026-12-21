@@ -12,14 +12,19 @@ public partial class TileSelection : Node2D
 	private Vector2I? _selectedTile = null;
 
 	[Signal]
-	public delegate void TileClickedEventHandler(
+	public delegate void TileLeftClickedEventHandler(
     	Vector2I coordinates
 	);
+
+	[Signal]
+	public delegate void TileRightClickedEventHandler(
+    	Vector2I coordinates
+    );
 
 	public override void _Ready()
 	{
 		_terrain = GetNode<TileMapLayer>("../Terrain");
-		_tileInfo = GetNode<Label>("../HUD/TileInfo");
+		_tileInfo = GetNode<Label>("../GameUI/TileInfo");
 
 		// Ensure the selection outline appears above the terrain.
 		ZIndex = 10;
@@ -34,10 +39,17 @@ public partial class TileSelection : Node2D
 	{
 		if (@event is InputEventMouseButton mouseButton)
 		{
+			if(!mouseButton.Pressed)
+				return;
+
 			if (mouseButton.ButtonIndex == MouseButton.Left &&
 				mouseButton.Pressed)
 			{
 				SelectTile();
+			}
+			else if (mouseButton.ButtonIndex == MouseButton.Right)
+			{
+				IssueTileCommand();
 			}
 		}
 	}
@@ -52,10 +64,6 @@ public partial class TileSelection : Node2D
 		Vector2 mouseLocal = _terrain.ToLocal(mouseWorld);
 
 		Vector2I tileCoords = _terrain.LocalToMap(mouseLocal);
-		EmitSignal(
-			SignalName.TileClicked,
-			tileCoords
-		);
 
 		if (!_world.TryGetTile(
 			tileCoords.X,
@@ -63,23 +71,54 @@ public partial class TileSelection : Node2D
 			out MapTile? tile))
 		{
 			_selectedTile = null;
+
 			_tileInfo.Text = "No tile selected";
 
 			QueueRedraw();
+
 			return;
 		}
 
+		// Update the selection state.
 		_selectedTile = tileCoords;
 
+		// Update the terrain information.
 		_tileInfo.Text =
 			$"Tile: ({tile!.X}, {tile.Y})\n" +
 			$"Terrain: {tile.Terrain}";
 
-		GD.Print(
-			$"Selected tile {tileCoords}: {tile.Terrain}"
-		);
-
+		// Refresh the selection outline.
 		QueueRedraw();
+
+		// Notify Main only AFTER selection is complete.
+		EmitSignal(
+			SignalName.TileLeftClicked,
+			tileCoords
+		);
+	}
+
+	private void IssueTileCommand()
+	{
+		if (_world is null)
+			return;
+
+		Vector2 mouseWorld = GetGlobalMousePosition();
+
+		Vector2 mouseLocal = _terrain.ToLocal(mouseWorld);
+
+		Vector2I tileCoords = _terrain.LocalToMap(mouseLocal);
+
+		if (!_world.IsValidCoordinate(
+			tileCoords.X,
+			tileCoords.Y))
+		{
+			return;
+		}
+
+		EmitSignal(
+			SignalName.TileRightClicked,
+			tileCoords
+		);
 	}
 
 	public override void _Draw()
