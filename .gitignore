@@ -1,3 +1,14 @@
-# Godot 4+ specific ignores
-.godot/
-/android/
+# .NET build output
+**/bin/
+**/obj/
+
+# Godot generated files
+**/.godot/
+**/*.translation
+
+# Visual Studio user files
+*.user
+*.suo
+
+# IDE-specific local state
+.vs/
