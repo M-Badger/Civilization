@@ -15,9 +15,12 @@ public sealed class GameState
 
     public IReadOnlyList<Unit> Units => _readOnlyUnits;
 
+    public int TurnNumber { get; private set; } = 1;
+
     public GameState(WorldMap world)
     {
-        World = world ?? throw new ArgumentNullException(nameof(world));
+        World = world ??
+            throw new ArgumentNullException(nameof(world));
 
         _readOnlyUnits = _units.AsReadOnly();
     }
@@ -35,10 +38,8 @@ public sealed class GameState
             );
         }
 
-        if (!Enum.IsDefined(type))
-        {
-            throw new ArgumentOutOfRangeException(nameof(type));
-        }
+        // Validate the unit type before assigning an ID.
+        UnitDefinitions.Get(type);
 
         Unit unit = new(
             id: _nextUnitId,
@@ -64,6 +65,10 @@ public sealed class GameState
         if (unit is null)
             return false;
 
+        // No movement allowance remaining.
+        if (unit.MovementPointsRemaining < 1)
+            return false;
+
         // Destination must be inside the map.
         if (!World.IsValidCoordinate(destinationX, destinationY))
             return false;
@@ -75,7 +80,7 @@ public sealed class GameState
         if (dx > 1 || dy > 1)
             return false;
 
-        // Moving to the same tile is not a valid move.
+        // Moving to the same tile is invalid.
         if (dx == 0 && dy == 0)
             return false;
 
@@ -88,8 +93,32 @@ public sealed class GameState
         if (destination.Terrain == TerrainType.Ocean)
             return false;
 
-        unit.SetPosition(destinationX, destinationY);
+        const int movementCost = 1;
+
+        if (unit.MovementPointsRemaining < movementCost)
+            return false;
+
+        unit.MoveTo(
+            destinationX,
+            destinationY,
+            movementCost
+        );
 
         return true;
+    }
+
+    public void EndTurn()
+    {
+        if (TurnNumber == int.MaxValue)
+            throw new InvalidOperationException(
+                "Maximum turn number reached."
+            );
+
+        foreach (Unit unit in _units)
+        {
+            unit.ResetMovementPoints();
+        }
+
+        TurnNumber++;
     }
 }

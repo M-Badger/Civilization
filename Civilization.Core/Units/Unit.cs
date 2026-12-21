@@ -10,6 +10,8 @@ public sealed class Unit
 
     public int Y { get; private set; }
 
+    public int MovementPointsRemaining { get; private set; }
+
     internal Unit(
         int id,
         UnitType type,
@@ -19,18 +21,35 @@ public sealed class Unit
         if (id < 1)
             throw new ArgumentOutOfRangeException(nameof(id));
 
-        if (!Enum.IsDefined(type))
-            throw new ArgumentOutOfRangeException(nameof(type));
+        UnitDefinition definition = UnitDefinitions.Get(type);
 
         Id = id;
         Type = type;
         X = x;
         Y = y;
+
+        MovementPointsRemaining = definition.MovementPoints;
     }
 
-    internal void SetPosition(int x, int y)
+    internal void MoveTo(int x, int y, int movementCost)
     {
+        if (movementCost <= 0 ||
+            movementCost > MovementPointsRemaining)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(movementCost)
+            );
+        }
+
         X = x;
         Y = y;
+
+        MovementPointsRemaining -= movementCost;
+    }
+
+    internal void ResetMovementPoints()
+    {
+        MovementPointsRemaining =
+            UnitDefinitions.Get(Type).MovementPoints;
     }
 }

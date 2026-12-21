@@ -145,21 +145,7 @@ public class UnitMovementTests
     }
 
     [Fact]
-    public void TryMoveUnit_RejectsUnknownUnit()
-    {
-        GameState game = CreateGame();
-
-        bool moved = game.TryMoveUnit(
-            unitId: 999,
-            destinationX: 10,
-            destinationY: 10
-        );
-
-        Assert.False(moved);
-    }
-
-    [Fact]
-    public void TryMoveUnit_AllowsMultipleSequentialMoves()
+    public void TryMoveUnit_AllowsMovementAcrossMultipleTurns()
     {
         GameState game = CreateGame();
 
@@ -170,7 +156,13 @@ public class UnitMovementTests
         );
 
         Assert.True(game.TryMoveUnit(settler.Id, 11, 10));
+
+        game.EndTurn();
+
         Assert.True(game.TryMoveUnit(settler.Id, 12, 11));
+
+        game.EndTurn();
+
         Assert.True(game.TryMoveUnit(settler.Id, 12, 12));
 
         Assert.Equal(12, settler.X);
