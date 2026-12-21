@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://caljd5q4de0ka" path="res://Assets/terrain.png" id="2_h2yge"]
 [ext_resource type="Script" uid="uid://ddqno77tshl51" path="res://Presentation/CameraController.cs" id="3_1bvp3"]
 [ext_resource type="Script" uid="uid://bim0m3gq24mca" path="res://Presentation/TileSelection.cs" id="4_lquwl"]
+[ext_resource type="Script" uid="uid://puxo2fsy8wio" path="res://Presentation/UnitRenderer.cs" id="5_lquwl"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_lquwl"]
 texture = ExtResource("2_h2yge")
@@ -35,6 +36,10 @@ script = ExtResource("3_1bvp3")
 
 [node name="TileSelection" type="Node2D" parent="." unique_id=935062934]
 script = ExtResource("4_lquwl")
+
+[node name="Units" type="Node2D" parent="." unique_id=320574414]
+z_index = 10
+script = ExtResource("5_lquwl")
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=328333629]
 
