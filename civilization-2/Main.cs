@@ -29,6 +29,12 @@ public partial class Main : Node2D
 	private Label _positionLabel = null!;
 	private Label _movementLabel = null!;
 
+	private Button _foundCityButton = null!;
+
+	private ConfirmationDialog _foundCityDialog = null!;
+
+	private LineEdit _cityNameEdit = null!;
+
 	public override void _Ready()
 	{
 		// Create the world.
@@ -72,6 +78,25 @@ public partial class Main : Node2D
 		_positionLabel = GetNode<Label>("GameUI/UnitInfoPanel/VBoxContainer/PositionLabel");
 		_movementLabel = GetNode<Label>("GameUI/UnitInfoPanel/VBoxContainer/MovementLabel");
 
+		_foundCityButton = GetNode<Button>(
+			"GameUI/UnitInfoPanel/VBoxContainer/FoundCityButton"
+		);
+
+		_foundCityDialog = GetNode<ConfirmationDialog>(
+			"FoundCityDialog"
+		);
+
+		_cityNameEdit = GetNode<LineEdit>(
+			"FoundCityDialog/CityNameEdit"
+		);
+
+		// Connect UI events.
+		_foundCityButton.Pressed += OnFoundCityPressed;
+
+		_foundCityDialog.Confirmed += OnFoundCityConfirmed;
+
+		// Initially no unit is selected.
+		UpdateFoundCityButton();
 		UpdateUnitInfo();
 
 		GD.Print($"Generated world with seed: {seed}");
@@ -259,6 +284,8 @@ public partial class Main : Node2D
 			_positionLabel.Text = "";
 			_movementLabel.Text = "";
 
+			UpdateFoundCityButton();
+
 			return;
 		}
 
@@ -276,5 +303,89 @@ public partial class Main : Node2D
 		_movementLabel.Text =
 			$"Movement: {unit.MovementPointsRemaining} / " +
 			$"{definition.MovementPoints}";
+
+		UpdateFoundCityButton();
+	}
+
+	private void UpdateFoundCityButton()
+	{
+		bool canFound =
+			_selectedUnit is not null &&
+			_selectedUnit.Type == UnitType.Settler;
+
+		_foundCityButton.Disabled = !canFound;
+
+		GD.Print(
+			$"UpdateFoundCityButton: " +
+			$"Selected={_selectedUnit?.Type.ToString() ?? "None"}, " +
+			$"CanFound={canFound}, " +
+			$"Disabled={_foundCityButton.Disabled}"
+		);
+	}
+
+	private void OnFoundCityPressed()
+	{
+		if (_selectedUnit is null ||
+			_selectedUnit.Type != UnitType.Settler)
+		{
+			return;
+		}
+
+		// Suggest a default name.
+		_cityNameEdit.Text = "Rome";
+
+		_foundCityDialog.PopupCentered();
+
+		_cityNameEdit.GrabFocus();
+		_cityNameEdit.SelectAll();
+	}
+
+	private void OnFoundCityConfirmed()
+	{
+		if (_selectedUnit is null)
+			return;
+
+		string cityName = _cityNameEdit.Text.Trim();
+
+		if (string.IsNullOrWhiteSpace(cityName))
+		{
+			GD.Print("City name cannot be empty.");
+			return;
+		}
+
+		int settlerId = _selectedUnit.Id;
+
+		bool founded = _game.TryFoundCity(
+			settlerId,
+			cityName
+		);
+
+		if (!founded)
+		{
+			GD.Print(
+				$"Cannot found city '{cityName}' " +
+				$"with Settler #{settlerId}."
+			);
+
+			GD.PushWarning(
+				$"Cannot found city '{cityName}' at this location."
+			);
+
+			return;
+		}
+
+		GD.Print(
+			$"Founded city '{cityName}' " +
+			$"using Settler #{settlerId}."
+		);
+
+		// The Settler has been removed from GameState.
+		_selectedUnit = null;
+
+		// Remove its visual representation.
+		_unitRenderer.Render(_game);
+
+		// Clear the unit-information panel.
+		UpdateUnitInfo();
 	}
 }

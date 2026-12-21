@@ -88,11 +88,10 @@ offset_top = -132.0
 offset_right = 232.0
 offset_bottom = -12.0
 grow_vertical = 0
-mouse_filter = 2
+mouse_filter = 1
 
 [node name="VBoxContainer" type="VBoxContainer" parent="GameUI/UnitInfoPanel" unique_id=714565787]
 layout_mode = 2
-mouse_filter = 2
 
 [node name="TitleLabel" type="Label" parent="GameUI/UnitInfoPanel/VBoxContainer" unique_id=2090168480]
 layout_mode = 2
@@ -109,3 +108,21 @@ layout_mode = 2
 
 [node name="MovementLabel" type="Label" parent="GameUI/UnitInfoPanel/VBoxContainer" unique_id=1539208692]
 layout_mode = 2
+
+[node name="FoundCityButton" type="Button" parent="GameUI/UnitInfoPanel/VBoxContainer" unique_id=1329035529]
+custom_minimum_size = Vector2(120, 32)
+layout_mode = 2
+disabled = true
+text = "Found City"
+
+[node name="FoundCityDialog" type="ConfirmationDialog" parent="." unique_id=1228110375]
+title = "Found City"
+initial_position = 2
+size = Vector2i(350, 160)
+ok_button_text = "Found City"
+dialog_text = "Enter a name for your new city :"
+
+[node name="CityNameEdit" type="LineEdit" parent="FoundCityDialog" unique_id=1363584343]
+offset_right = 68.5
+offset_bottom = 31.0
+placeholder_text = "City Name"
