@@ -53,4 +53,43 @@ public sealed class GameState
 
         return unit;
     }
+
+    public bool TryMoveUnit(
+        int unitId,
+        int destinationX,
+        int destinationY)
+    {
+        Unit? unit = _units.Find(u => u.Id == unitId);
+
+        if (unit is null)
+            return false;
+
+        // Destination must be inside the map.
+        if (!World.IsValidCoordinate(destinationX, destinationY))
+            return false;
+
+        int dx = Math.Abs(destinationX - unit.X);
+        int dy = Math.Abs(destinationY - unit.Y);
+
+        // Only adjacent tiles are allowed.
+        if (dx > 1 || dy > 1)
+            return false;
+
+        // Moving to the same tile is not a valid move.
+        if (dx == 0 && dy == 0)
+            return false;
+
+        MapTile destination = World.GetTile(
+            destinationX,
+            destinationY
+        );
+
+        // Land units cannot enter ocean tiles.
+        if (destination.Terrain == TerrainType.Ocean)
+            return false;
+
+        unit.SetPosition(destinationX, destinationY);
+
+        return true;
+    }
 }

@@ -27,4 +27,10 @@ public sealed class Unit
         X = x;
         Y = y;
     }
+
+    internal void SetPosition(int x, int y)
+    {
+        X = x;
+        Y = y;
+    }
 }
