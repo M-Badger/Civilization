@@ -1,3 +1,5 @@
+using Civilization.Core.Cities.Production;
+
 namespace Civilization.Core.Cities;
 
 public sealed class City
@@ -11,6 +13,8 @@ public sealed class City
     public int Y { get; }
 
     public int Population { get; private set; }
+
+    public CityProduction Production { get; }
 
     internal City(
         int id,
@@ -33,5 +37,6 @@ public sealed class City
         Y = y;
 
         Population = 1;
+        Production = new CityProduction(ProductionType.Settler);
     }
 }

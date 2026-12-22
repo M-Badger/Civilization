@@ -1,6 +1,7 @@
 using Civilization.Core.Units;
 using Civilization.Core.World;
 using Civilization.Core.Cities;
+using Civilization.Core.Cities.Production;
 
 namespace Civilization.Core;
 
@@ -179,16 +180,115 @@ public sealed class GameState
 
     public void EndTurn()
     {
+        const int shieldsPerTurn = 4;
+
+        // PHASE 1: VALIDATION
+        // Nothing in GameState is modified during this phase.
+
         if (TurnNumber == int.MaxValue)
+        {
             throw new InvalidOperationException(
                 "Maximum turn number reached."
             );
+        }
+
+        List<City> completingCities = new();
+
+        foreach (City city in _cities)
+        {
+            var production = city.Production;
+
+            // Validate the production target.
+            if (production.Target != ProductionType.Settler)
+            {
+                throw new InvalidOperationException(
+                    $"Unsupported production target: {production.Target}"
+                );
+            }
+
+            // Calculate production progress without modifying it.
+            long projectedShields = production.AccumulatedShields;
+
+            if (!production.IsComplete)
+            {
+                projectedShields += shieldsPerTurn;
+            }
+
+            if (projectedShields > int.MaxValue)
+            {
+                throw new InvalidOperationException(
+                    "Production shield capacity exceeded."
+                );
+            }
+
+            if (projectedShields >= production.RequiredShields)
+            {
+                completingCities.Add(city);
+
+                // Validate the location where the unit will appear.
+                if (!World.IsValidCoordinate(city.X, city.Y))
+                {
+                    throw new InvalidOperationException(
+                        "City has an invalid production location."
+                    );
+                }
+            }
+        }
+
+        // Verify that all new units can receive valid IDs.
+        // The current PlaceUnit implementation increments the ID
+        // after creating each unit, so reserve room for that increment.
+
+        if ((long)_nextUnitId + completingCities.Count > int.MaxValue)
+        {
+            throw new InvalidOperationException(
+                "Insufficient unit IDs to complete production."
+            );
+        }
+
+        // PHASE 2: EXECUTION
+        // All expected validation failures have been checked.
 
         foreach (Unit unit in _units)
         {
             unit.ResetMovementPoints();
         }
 
+        foreach (City city in _cities)
+        {
+            var production = city.Production;
+
+            if (!production.IsComplete)
+            {
+                production.AddShields(shieldsPerTurn);
+            }
+
+            if (!production.IsComplete)
+                continue;
+
+            PlaceUnit(
+                UnitType.Settler,
+                city.X,
+                city.Y
+            );
+
+            production.CompleteProduction();
+        }
+
         TurnNumber++;
+    }
+
+    internal void SetNextUnitIdForTesting(int nextUnitId)
+    {
+        if (nextUnitId < 1)
+            throw new ArgumentOutOfRangeException(nameof(nextUnitId));
+
+        if (nextUnitId < _nextUnitId)
+            throw new ArgumentOutOfRangeException(
+                nameof(nextUnitId),
+                "The next unit ID cannot move backwards."
+            );
+
+        _nextUnitId = nextUnitId;
     }
 }
