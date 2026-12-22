@@ -1,9 +1,4 @@
 <Solution>
-  <Folder Name="/civilization-2/">
-    <Project Path="civilization-2/Civilization 2.csproj">
-      <BuildType Project="Debug" />
-    </Project>
-  </Folder>
   <Project Path="Civilization.Core/Civilization.Core.csproj" />
   <Project Path="Civilization.Tests/Civilization.Tests.csproj" />
 </Solution>
