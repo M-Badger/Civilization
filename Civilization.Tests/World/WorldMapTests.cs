@@ -81,4 +81,18 @@ public class WorldMapTests
         Assert.False(found);
         Assert.Null(tile);
     }
+
+    [Fact]
+    public void GetTile_LogicalPositionMatchesStoragePosition()
+    {
+        WorldMap world = new(20, 20);
+
+        MapTile storageTile = world.GetTile(3, 2);
+
+        MapTile logicalTile = world.GetTile(
+            new MapPosition(6, 2)
+        );
+
+        Assert.Same(storageTile, logicalTile);
+    }
 }

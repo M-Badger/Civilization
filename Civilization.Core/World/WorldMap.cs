@@ -9,6 +9,8 @@ public sealed class WorldMap
 	public int Width { get; }
 	public int Height { get; }
 
+	public MapTopology Topology { get; }
+
 	public WorldMap(int width, int height)
 	{
 		if (width <= 0 || height <= 0)
@@ -21,6 +23,7 @@ public sealed class WorldMap
 
 		Width = width;
 		Height = height;
+		Topology = new MapTopology(width, height);
 
 		_tiles = new MapTile[width, height];
 
@@ -71,5 +74,21 @@ public sealed class WorldMap
 
 		tile = _tiles[x, y];
 		return true;
+	}
+
+	public MapTile GetTile(MapPosition position)
+	{
+		if (!Topology.IsValidPosition(position))
+		{
+			throw new ArgumentOutOfRangeException(
+				nameof(position),
+				$"Invalid map position: {position}"
+			);
+		}
+
+		var (column, row) =
+			MapCoordinates.ToStorage(position);
+
+		return _tiles[column, row];
 	}
 }

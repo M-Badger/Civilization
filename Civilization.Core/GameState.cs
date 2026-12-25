@@ -84,16 +84,24 @@ public sealed class GameState
         if (!World.IsValidCoordinate(destinationX, destinationY))
             return false;
 
-        int dx = Math.Abs(destinationX - unit.X);
-        int dy = Math.Abs(destinationY - unit.Y);
+        // Convert storage coordinates into logical map positions.
+        MapPosition currentPosition = MapCoordinates.FromStorage(
+            unit.X,
+            unit.Y
+        );
 
-        // Only adjacent tiles are allowed.
-        if (dx > 1 || dy > 1)
-            return false;
+        MapPosition destinationPosition = MapCoordinates.FromStorage(
+            destinationX,
+            destinationY
+        );
 
-        // Moving to the same tile is invalid.
-        if (dx == 0 && dy == 0)
+        // Apply the map's adjacency rules.
+        if (!World.Topology.AreAdjacent(
+            currentPosition,
+            destinationPosition))
+        {
             return false;
+        }
 
         MapTile destination = World.GetTile(
             destinationX,

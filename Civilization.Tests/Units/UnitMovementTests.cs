@@ -26,12 +26,12 @@ public class UnitMovementTests
     [Theory]
     [InlineData(-1, -1)]
     [InlineData(0, -1)]
-    [InlineData(1, -1)]
     [InlineData(-1, 0)]
     [InlineData(1, 0)]
     [InlineData(-1, 1)]
     [InlineData(0, 1)]
-    [InlineData(1, 1)]
+    [InlineData(0, -2)]
+    [InlineData(0, 2)]
     public void TryMoveUnit_AllowsAdjacentMovement(
         int dx,
         int dy)
@@ -155,17 +155,73 @@ public class UnitMovementTests
             10
         );
 
-        Assert.True(game.TryMoveUnit(settler.Id, 11, 10));
+        Assert.True(
+            game.TryMoveUnit(settler.Id, 11, 10)
+        );
 
         game.EndTurn();
 
-        Assert.True(game.TryMoveUnit(settler.Id, 12, 11));
+        Assert.True(
+            game.TryMoveUnit(settler.Id, 11, 11)
+        );
 
         game.EndTurn();
 
-        Assert.True(game.TryMoveUnit(settler.Id, 12, 12));
+        Assert.True(
+            game.TryMoveUnit(settler.Id, 11, 12)
+        );
 
-        Assert.Equal(12, settler.X);
+        Assert.Equal(11, settler.X);
         Assert.Equal(12, settler.Y);
+    }
+
+    [Fact]
+    public void TryMoveUnit_UsesStaggeredMapAdjacency()
+    {
+        GameState game = CreateGame();
+
+        Unit settler = game.PlaceUnit(
+            UnitType.Settler,
+            10,
+            10
+        );
+
+        bool moved = game.TryMoveUnit(
+            settler.Id,
+            10,
+            11
+        );
+
+        Assert.True(moved);
+        Assert.Equal(10, settler.X);
+        Assert.Equal(11, settler.Y);
+    }
+
+    [Theory]
+    [InlineData(1, -1)]
+    [InlineData(1, 1)]
+    public void TryMoveUnit_RejectsNonAdjacentStorageDiagonals(
+        int dx,
+        int dy)
+    {
+        GameState game = CreateGame();
+
+        Unit settler = game.PlaceUnit(
+            UnitType.Settler,
+            10,
+            10
+        );
+
+        bool moved = game.TryMoveUnit(
+            settler.Id,
+            10 + dx,
+            10 + dy
+        );
+
+        Assert.False(moved);
+
+        Assert.Equal(10, settler.X);
+        Assert.Equal(10, settler.Y);
+        Assert.Equal(1, settler.MovementPointsRemaining);
     }
 }
