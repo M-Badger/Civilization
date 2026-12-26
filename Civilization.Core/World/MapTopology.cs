@@ -115,4 +115,45 @@ public sealed class MapTopology
 
         return GetNeighbours(first).Contains(second);
     }
+
+    public long GetDistance(
+    MapPosition first,
+    MapPosition second)
+    {
+        if (!IsValidPosition(first))
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(first),
+                "Invalid starting map position."
+            );
+        }
+
+        if (!IsValidPosition(second))
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(second),
+                "Invalid destination map position."
+            );
+        }
+
+        long dx = Math.Abs(
+            (long)second.X - first.X
+        );
+
+        long dy = Math.Abs(
+            (long)second.Y - first.Y
+        );
+
+        if (WrapHorizontally)
+        {
+            long period = 2L * Width;
+
+            dx = Math.Min(
+                dx,
+                period - dx
+            );
+        }
+
+        return (dx + dy) / 2;
+    }
 }

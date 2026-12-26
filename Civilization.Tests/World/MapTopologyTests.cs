@@ -337,4 +337,238 @@ public class MapTopologyTests
             topology.GetNeighbours(start)
         );
     }
+
+    [Fact]
+    public void GetDistance_SamePosition_ReturnsZero()
+    {
+        MapTopology topology = new(20, 20);
+
+        MapPosition position = new(10, 10);
+
+        Assert.Equal(
+            0,
+            topology.GetDistance(position, position)
+        );
+    }
+
+    [Fact]
+    public void GetDistance_AllNeighboursAreOneStepAway()
+    {
+        MapTopology topology = new(20, 20);
+
+        MapPosition centre = new(10, 10);
+
+        foreach (MapPosition neighbour
+            in topology.GetNeighbours(centre))
+        {
+            Assert.Equal(
+                1,
+                topology.GetDistance(centre, neighbour)
+            );
+        }
+    }
+
+    [Fact]
+    public void GetDistance_IsSymmetric()
+    {
+        MapTopology topology = new(20, 20);
+
+        MapPosition first = new(4, 4);
+        MapPosition second = new(18, 12);
+
+        Assert.Equal(
+            topology.GetDistance(first, second),
+            topology.GetDistance(second, first)
+        );
+    }
+
+    [Fact]
+    public void GetDistance_FlatWorld_DoesNotWrap()
+    {
+        MapTopology topology = new(
+            20,
+            20,
+            wrapHorizontally: false
+        );
+
+        MapPosition left =
+            MapCoordinates.FromStorage(0, 10);
+
+        MapPosition right =
+            MapCoordinates.FromStorage(19, 10);
+
+        Assert.Equal(
+            19,
+            topology.GetDistance(left, right)
+        );
+    }
+
+    [Fact]
+    public void GetDistance_CylindricalWorld_UsesWrappedDistance()
+    {
+        MapTopology topology = new(
+            20,
+            20,
+            wrapHorizontally: true
+        );
+
+        MapPosition left =
+            MapCoordinates.FromStorage(0, 10);
+
+        MapPosition right =
+            MapCoordinates.FromStorage(19, 10);
+
+        Assert.Equal(
+            1,
+            topology.GetDistance(left, right)
+        );
+    }
+
+    [Fact]
+    public void GetDistance_DiagonalWrapping_IsOneStep()
+    {
+        MapTopology topology = new(
+            20,
+            20,
+            wrapHorizontally: true
+        );
+
+        MapPosition first =
+            MapCoordinates.FromStorage(0, 10);
+
+        MapPosition second =
+            MapCoordinates.FromStorage(19, 9);
+
+        Assert.Equal(
+            1,
+            topology.GetDistance(first, second)
+        );
+    }
+
+    [Fact]
+    public void GetDistance_NorthSouthDoesNotWrap()
+    {
+        MapTopology topology = new(
+            20,
+            20,
+            wrapHorizontally: true
+        );
+
+        MapPosition north =
+            MapCoordinates.FromStorage(10, 0);
+
+        MapPosition south =
+            MapCoordinates.FromStorage(10, 18);
+
+        Assert.Equal(
+            9,
+            topology.GetDistance(north, south)
+        );
+    }
+
+    [Fact]
+    public void GetDistance_RejectsInvalidPositions()
+    {
+        MapTopology topology = new(20, 20);
+
+        MapPosition valid = new(10, 10);
+        MapPosition invalid = new(10, 11);
+
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => topology.GetDistance(invalid, valid)
+        );
+
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => topology.GetDistance(valid, invalid)
+        );
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GetDistance_MatchesShortestPath(
+        bool wrapHorizontally)
+    {
+        const int width = 6;
+        const int height = 6;
+
+        MapTopology topology = new(
+            width,
+            height,
+            wrapHorizontally
+        );
+
+        List<MapPosition> positions = new();
+
+        // Generate every valid position on the map.
+        for (int row = 0; row < height; row++)
+        {
+            for (int column = 0; column < width; column++)
+            {
+                positions.Add(
+                    MapCoordinates.FromStorage(column, row)
+                );
+            }
+        }
+
+        // Compare every possible pair of positions.
+        foreach (MapPosition start in positions)
+        {
+            foreach (MapPosition destination in positions)
+            {
+                long calculatedDistance =
+                    topology.GetDistance(start, destination);
+
+                int actualDistance =
+                    FindShortestDistance(
+                        topology,
+                        start,
+                        destination
+                    );
+
+                Assert.True(
+                    calculatedDistance == actualDistance,
+                    $"Distance mismatch from {start} " +
+                    $"to {destination}. " +
+                    $"Calculated: {calculatedDistance}, " +
+                    $"Actual: {actualDistance}, " +
+                    $"Wrapping: {wrapHorizontally}"
+                );
+            }
+        }
+    }
+
+    private static int FindShortestDistance(
+        MapTopology topology,
+        MapPosition start,
+        MapPosition destination)
+    {
+        Queue<(MapPosition Position, int Distance)> queue = new();
+
+        HashSet<MapPosition> visited = new();
+
+        queue.Enqueue((start, 0));
+        visited.Add(start);
+
+        while (queue.Count > 0)
+        {
+            var (position, distance) = queue.Dequeue();
+
+            if (position == destination)
+                return distance;
+
+            foreach (MapPosition neighbour
+                in topology.GetNeighbours(position))
+            {
+                if (!visited.Add(neighbour))
+                    continue;
+
+                queue.Enqueue((neighbour, distance + 1));
+            }
+        }
+
+        throw new InvalidOperationException(
+            "No path exists between the specified positions."
+        );
+    }
 }
