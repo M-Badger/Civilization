@@ -5,7 +5,12 @@ public sealed class MapTopology
     public int Width { get; }
     public int Height { get; }
 
-    public MapTopology(int width, int height)
+    public bool WrapHorizontally { get; }
+
+    public MapTopology(
+        int width,
+        int height,
+        bool wrapHorizontally = false)
     {
         if (width <= 0)
             throw new ArgumentOutOfRangeException(nameof(width));
@@ -15,6 +20,7 @@ public sealed class MapTopology
 
         Width = width;
         Height = height;
+        WrapHorizontally = wrapHorizontally;
     }
 
     public bool IsValidPosition(MapPosition position)
@@ -22,12 +28,17 @@ public sealed class MapTopology
         if (!position.HasValidParity)
             return false;
 
-        var (column, row) = MapCoordinates.ToStorage(position);
+        // Public positions must use canonical coordinates.
+        // Wrapping applies to neighbour calculations,
+        // not arbitrary out-of-range input positions.
+
+        long column =
+            ((long)position.X - (position.Y & 1)) / 2;
 
         return column >= 0 &&
                column < Width &&
-               row >= 0 &&
-               row < Height;
+               position.Y >= 0 &&
+               position.Y < Height;
     }
 
     public IEnumerable<MapPosition> GetNeighbours(
@@ -36,44 +47,58 @@ public sealed class MapTopology
         if (!IsValidPosition(position))
             yield break;
 
-        // Four diagonal neighbours.
-        int[] diagonalOffsets = { -1, 1 };
-
-        foreach (int dx in diagonalOffsets)
+        // Offsets in doubled logical coordinates.
+        (int Dx, int Dy)[] offsets =
         {
-            foreach (int dy in diagonalOffsets)
+            (-1, -1),
+            ( 1, -1),
+            (-1,  1),
+            ( 1,  1),
+
+            (-2,  0),
+            ( 2,  0),
+
+            ( 0, -2),
+            ( 0,  2)
+        };
+
+        HashSet<MapPosition> visited = new();
+
+        foreach (var (dx, dy) in offsets)
+        {
+            long x = (long)position.X + dx;
+            long y = (long)position.Y + dy;
+
+            // North and south never wrap.
+            if (y < 0 || y >= Height)
+                continue;
+
+            if (WrapHorizontally)
             {
-                MapPosition neighbour = new(
-                    position.X + dx,
-                    position.Y + dy
-                );
+                long period = 2L * Width;
 
-                if (IsValidPosition(neighbour))
-                    yield return neighbour;
+                // Mathematical modulo, including negative values.
+                x = ((x % period) + period) % period;
             }
-        }
 
-        // Two horizontal neighbours.
-        foreach (int dx in new[] { -2, 2 })
-        {
+            // Check before converting back to int.
+            if (x < int.MinValue || x > int.MaxValue)
+                continue;
+
             MapPosition neighbour = new(
-                position.X + dx,
-                position.Y
+                (int)x,
+                (int)y
             );
 
-            if (IsValidPosition(neighbour))
-                yield return neighbour;
-        }
+            if (!IsValidPosition(neighbour))
+                continue;
 
-        // Two vertical neighbours.
-        foreach (int dy in new[] { -2, 2 })
-        {
-            MapPosition neighbour = new(
-                position.X,
-                position.Y + dy
-            );
+            // Narrow maps can wrap onto the same tile
+            // or produce duplicate neighbours.
+            if (neighbour == position)
+                continue;
 
-            if (IsValidPosition(neighbour))
+            if (visited.Add(neighbour))
                 yield return neighbour;
         }
     }

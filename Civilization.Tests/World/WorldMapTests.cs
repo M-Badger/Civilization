@@ -95,4 +95,46 @@ public class WorldMapTests
 
         Assert.Same(storageTile, logicalTile);
     }
+
+    [Fact]
+    public void NewWorld_IsFlatByDefault()
+    {
+        WorldMap world = new(20, 20);
+
+        Assert.False(world.Topology.WrapHorizontally);
+    }
+
+    [Fact]
+    public void NewWorld_CanUseCylindricalTopology()
+    {
+        WorldMap world = new(
+            20,
+            20,
+            wrapHorizontally: true
+        );
+
+        Assert.True(world.Topology.WrapHorizontally);
+    }
+
+    [Fact]
+    public void CylindricalWorld_PreservesTileStorage()
+    {
+        WorldMap world = new(
+            20,
+            20,
+            wrapHorizontally: true
+        );
+
+        Assert.Equal(20, world.Width);
+        Assert.Equal(20, world.Height);
+
+        Assert.True(world.IsValidCoordinate(0, 10));
+        Assert.True(world.IsValidCoordinate(19, 10));
+
+        Assert.False(world.IsValidCoordinate(-1, 10));
+        Assert.False(world.IsValidCoordinate(20, 10));
+
+        Assert.NotNull(world.GetTile(0, 10));
+        Assert.NotNull(world.GetTile(19, 10));
+    }
 }

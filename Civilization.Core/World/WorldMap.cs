@@ -11,7 +11,7 @@ public sealed class WorldMap
 
 	public MapTopology Topology { get; }
 
-	public WorldMap(int width, int height)
+	public WorldMap(int width, int height, bool wrapHorizontally = false)
 	{
 		if (width <= 0 || height <= 0)
 		{
@@ -23,7 +23,7 @@ public sealed class WorldMap
 
 		Width = width;
 		Height = height;
-		Topology = new MapTopology(width, height);
+		Topology = new MapTopology(width, height, wrapHorizontally);
 
 		_tiles = new MapTile[width, height];
 

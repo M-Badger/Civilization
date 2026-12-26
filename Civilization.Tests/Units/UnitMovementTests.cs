@@ -224,4 +224,118 @@ public class UnitMovementTests
         Assert.Equal(10, settler.Y);
         Assert.Equal(1, settler.MovementPointsRemaining);
     }
+
+    [Fact]
+    public void TryMoveUnit_CylindricalWorld_WrapsEast()
+    {
+        WorldMap world = new(
+            20,
+            20,
+            wrapHorizontally: true
+        );
+
+        world.GetTile(0, 10).Terrain =
+            TerrainType.Grassland;
+
+        GameState game = new(world);
+
+        Unit settler = game.PlaceUnit(
+            UnitType.Settler,
+            19,
+            10
+        );
+
+        bool moved = game.TryMoveUnit(
+            settler.Id,
+            0,
+            10
+        );
+
+        Assert.True(moved);
+        Assert.Equal(0, settler.X);
+        Assert.Equal(10, settler.Y);
+    }
+
+    [Fact]
+    public void TryMoveUnit_CylindricalWorld_WrapsWest()
+    {
+        WorldMap world = new(
+            20,
+            20,
+            wrapHorizontally: true
+        );
+
+        world.GetTile(19, 10).Terrain =
+            TerrainType.Grassland;
+
+        GameState game = new(world);
+
+        Unit settler = game.PlaceUnit(
+            UnitType.Settler,
+            0,
+            10
+        );
+
+        bool moved = game.TryMoveUnit(
+            settler.Id,
+            19,
+            10
+        );
+
+        Assert.True(moved);
+        Assert.Equal(19, settler.X);
+        Assert.Equal(10, settler.Y);
+    }
+
+    [Fact]
+    public void TryMoveUnit_FlatWorld_RejectsSeamCrossing()
+    {
+        GameState game = CreateGame();
+
+        Unit settler = game.PlaceUnit(
+            UnitType.Settler,
+            19,
+            10
+        );
+
+        bool moved = game.TryMoveUnit(
+            settler.Id,
+            0,
+            10
+        );
+
+        Assert.False(moved);
+        Assert.Equal(19, settler.X);
+    }
+
+    [Fact]
+    public void TryMoveUnit_CylindricalWorld_ConsumesMovementPoints()
+    {
+        WorldMap world = new(
+            20,
+            20,
+            wrapHorizontally: true
+        );
+
+        world.GetTile(0, 10).Terrain =
+            TerrainType.Grassland;
+
+        GameState game = new(world);
+
+        Unit settler = game.PlaceUnit(
+            UnitType.Settler,
+            19,
+            10
+        );
+
+        Assert.True(
+            game.TryMoveUnit(settler.Id, 0, 10)
+        );
+
+        Assert.Equal(0, settler.MovementPointsRemaining);
+
+        Assert.False(
+            game.TryMoveUnit(settler.Id, 19, 10)
+        );
+    }
 }
